@@ -1,6 +1,6 @@
-import React, { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Send, Activity, XCircle, Cpu, ArrowRightLeft, Layers, Crosshair, MousePointer2, ChevronDown } from 'lucide-react';
+import { Send, Activity, XCircle, Cpu, ArrowRightLeft, Layers, ChevronDown } from 'lucide-react';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 
@@ -33,7 +33,8 @@ interface ActiveOrder extends OrderResponse {
 }
 
 // --- Configuration ---
-const API_URL = 'http://127.0.0.1:3000/api/orders/execute';
+const API_URL = import.meta.env.VITE_API_URL || 'http://127.0.0.1:3000/api/orders/execute';
+const WS_URL = import.meta.env.VITE_WS_URL || 'ws://127.0.0.1:3000';
 const MAX_ACTIVE_ORDERS = 20; // UPDATED to 10
 
 // --- Component: Thread Status Bar (Right Side) ---
@@ -266,6 +267,11 @@ export default function TradingDashboard() {
 
                 if (!response.ok) throw new Error('API Request failed');
                 data = await response.json();
+
+                // Handle relative WS URL
+                if (data.websocketUrl && data.websocketUrl.startsWith('/')) {
+                    data.websocketUrl = `${WS_URL}${data.websocketUrl}`;
+                }
             }
 
             const newOrder: ActiveOrder = {
