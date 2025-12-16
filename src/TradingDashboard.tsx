@@ -34,7 +34,7 @@ interface ActiveOrder extends OrderResponse {
 
 // --- Configuration ---
 const API_URL = 'http://127.0.0.1:3000/api/orders/execute';
-const MAX_ACTIVE_ORDERS = 10; // UPDATED to 10
+const MAX_ACTIVE_ORDERS = 20; // UPDATED to 10
 
 // --- Component: Thread Status Bar (Right Side) ---
 const OrderThread = ({ order, onRemove }: { order: ActiveOrder; onRemove: (id: string) => void }) => {
@@ -214,6 +214,7 @@ const OrderThread = ({ order, onRemove }: { order: ActiveOrder; onRemove: (id: s
     );
 };
 
+
 // --- Component: Main Application ---
 export default function TradingDashboard() {
     const [orders, setOrders] = useState<ActiveOrder[]>([]);
@@ -286,6 +287,15 @@ export default function TradingDashboard() {
 
     const removeOrder = (id: string) => {
         setOrders(prev => prev.filter(o => o.id !== id));
+    };
+
+    const clearAllOrders = () => {
+        if (orders.length === 0) return;
+
+        // Optional: Add confirmation dialog
+        if (!confirm(`Close all ${orders.length} active connection(s)?`)) return;
+
+        setOrders([]);
     };
 
     return (
@@ -436,8 +446,21 @@ export default function TradingDashboard() {
                             <Layers size={20} className="text-purple-400" />
                             Live Execution Threads
                         </h2>
-                        <div className="px-3 py-1 rounded-full bg-slate-900 border border-slate-800 text-xs font-mono text-slate-500">
-                            Connections: <span className="text-cyan-400">{orders.length}</span>/{MAX_ACTIVE_ORDERS}
+
+                        <div className="flex items-center gap-3">
+                            <div className="px-3 py-1 rounded-full bg-slate-900 border border-slate-800 text-xs font-mono text-slate-500">
+                                Connections: <span className="text-cyan-400">{orders.length}</span>/{MAX_ACTIVE_ORDERS}
+                            </div>
+
+                            {/* NEW: Clear All Button */}
+                            <button
+                                onClick={clearAllOrders}
+                                disabled={orders.length === 0}
+                                className="px-4 py-2 rounded-lg bg-red-600/10 hover:bg-red-600/20 border border-red-500/30 hover:border-red-500/50 text-red-400 hover:text-red-300 text-xs font-bold uppercase transition-all disabled:opacity-30 disabled:cursor-not-allowed flex items-center gap-2"
+                            >
+                                <XCircle size={16} />
+                                Clear All
+                            </button>
                         </div>
                     </div>
 
